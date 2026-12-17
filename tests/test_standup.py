@@ -110,3 +110,12 @@ def test_minutes_document(cards):
     assert "- Overall: 1 of 5 cards done (20%)" in text
     assert "No cards were created or moved." in text
     assert "## Blockers raised" in text
+
+
+def test_updates_message_shows_only_latest_moves():
+    moves = [{"card": f"Card {i}", "from": "In Progress", "to": "Done", "by": "Deana",
+              "when": NOW - timedelta(minutes=60 - i)} for i in range(15)]
+    msg = standup.build_updates_message(moves, 24, limit=10)
+    assert "...and 5 earlier update(s) not shown" in msg
+    assert "Card 4**" not in msg and "Card 14**" in msg
+    assert "15 update(s), 15 card(s) moved to Done." in msg

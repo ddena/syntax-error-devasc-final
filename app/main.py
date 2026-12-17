@@ -56,6 +56,13 @@ def format_backlog(cards):
     return "\n".join(lines)
 
 
+def drop_ignored(moves, ignore_lists):
+    """Remove moves into or out of lists that are not part of the workflow."""
+    ignore = {name.lower() for name in ignore_lists}
+    return [m for m in moves
+            if (m["to"] or "").lower() not in ignore and (m["from"] or "").lower() not in ignore]
+
+
 def deliver(message, dry_run):
     """Post to Webex, or print only when dry_run is set."""
     print(message)
@@ -81,7 +88,8 @@ def run(args, now=None):
         deliver(standup.build_standup_message(cards, now, label=args.label), args.dry_run)
         return
 
-    moves = trello.get_card_moves(now - timedelta(hours=args.hours))
+    moves = drop_ignored(trello.get_card_moves(now - timedelta(hours=args.hours)),
+                         settings["ignore_lists"])
     if args.command == "updates":
         deliver(standup.build_updates_message(moves, args.hours), args.dry_run)
         return

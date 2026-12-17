@@ -98,3 +98,11 @@ def test_api_error_exit_code_2(trello, capsys):
     trello.get_backlog.side_effect = TrelloError("Trello returned HTTP 401.")
     assert main.main(["backlog"]) == 2
     assert "API error" in capsys.readouterr().err
+
+
+def test_drop_ignored_removes_members_list_moves():
+    moves = [
+        {"card": "Deana", "from": None, "to": "Members", "by": "D", "when": NOW},
+        {"card": "Task", "from": "In Progress", "to": "Done", "by": "D", "when": NOW},
+    ]
+    assert [m["card"] for m in main.drop_ignored(moves, ["Members"])] == ["Task"]
