@@ -30,3 +30,14 @@ def load_webex_settings():
         "token": get_setting("WEBEX_BOT_TOKEN"),
         "room_id": get_setting("WEBEX_ROOM_ID"),
     }
+
+
+def load_trello_settings():
+    """Return the Trello API key, token, board ID, and lists to ignore."""
+    ignore = get_setting("TRELLO_IGNORE_LISTS", required=False, default="Members")
+    return {
+        "api_key": get_setting("TRELLO_API_KEY"),
+        "token": get_setting("TRELLO_TOKEN"),
+        "board_id": get_setting("TRELLO_BOARD_ID"),
+        "ignore_lists": [name.strip() for name in ignore.split(",") if name.strip()],
+    }

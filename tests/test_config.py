@@ -31,3 +31,13 @@ def test_load_webex_settings(monkeypatch):
     monkeypatch.setenv("WEBEX_BOT_TOKEN", "tok")
     monkeypatch.setenv("WEBEX_ROOM_ID", "room")
     assert config.load_webex_settings() == {"token": "tok", "room_id": "room"}
+
+
+def test_load_trello_settings(monkeypatch):
+    monkeypatch.setenv("TRELLO_API_KEY", " key ")
+    monkeypatch.setenv("TRELLO_TOKEN", "tok")
+    monkeypatch.setenv("TRELLO_BOARD_ID", "kNyz4eqM")
+    monkeypatch.setenv("TRELLO_IGNORE_LISTS", "Members, Archive")
+    settings = config.load_trello_settings()
+    assert settings["api_key"] == "key"
+    assert settings["ignore_lists"] == ["Members", "Archive"]
