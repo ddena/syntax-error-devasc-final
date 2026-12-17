@@ -1,0 +1,46 @@
+// Team Syntax Error - scheduled stand-up job
+// Every weekday at 8:45 AM Philippine time, 15 minutes before the stand-up:
+// posts the stand-up reminder and the task updates from the last 24 hours.
+pipeline {
+    agent any
+
+    triggers {
+        cron('''TZ=Asia/Manila
+45 8 * * 1-5''')
+    }
+
+    options {
+        timestamps()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
+    environment {
+        WEBEX_BOT_TOKEN = credentials('webex-bot-token')
+        WEBEX_ROOM_ID   = credentials('webex-room-id')
+        TRELLO_API_KEY  = credentials('trello-api-key')
+        TRELLO_TOKEN    = credentials('trello-token')
+        TRELLO_BOARD_ID = credentials('trello-board-id')
+    }
+
+    stages {
+        stage('Install') {
+            steps {
+                sh '''
+                    python3 -m venv venv
+                    . venv/bin/activate
+                    pip install --quiet -r requirements.txt
+                '''
+            }
+        }
+        stage('Post Stand-up Reminder') {
+            steps {
+                sh '. venv/bin/activate && python -m app.main standup'
+            }
+        }
+        stage('Post Task Updates') {
+            steps {
+                sh '. venv/bin/activate && python -m app.main updates --hours 24'
+            }
+        }
+    }
+}
