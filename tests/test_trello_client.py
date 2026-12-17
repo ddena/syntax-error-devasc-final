@@ -103,6 +103,7 @@ def test_get_card_moves(mock_get, client):
 
 
 @pytest.mark.parametrize("status, word", [
+    (400, "API key"),
     (401, "Unauthorized"),
     (404, "Not found"),
     (429, "rate limit"),
@@ -113,6 +114,15 @@ def test_http_errors_are_clear(mock_get, client, status, word):
     mock_get.return_value = fake_response(status)
     with pytest.raises(TrelloError, match=word):
         client.get_lists()
+
+
+@patch("app.trello_client.requests.get")
+def test_error_includes_trello_reason(mock_get, client):
+    response = fake_response(400)
+    response.text = "invalid key"
+    mock_get.return_value = response
+    with pytest.raises(TrelloError, match="Trello said: invalid key"):
+        client.get_members()
 
 
 @patch("app.trello_client.requests.get")

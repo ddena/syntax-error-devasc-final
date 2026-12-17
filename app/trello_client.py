@@ -9,7 +9,7 @@ TRELLO_API = "https://api.trello.com/1"
 TIMEOUT_SECONDS = 15
 
 ERROR_HINTS = {
-    400: "Bad request. Check the board ID.",
+    400: "Bad request. Check the API key and the board ID.",
     401: "Unauthorized. The Trello API key or token is wrong or expired.",
     404: "Not found. The board does not exist or the token cannot see it.",
     429: "Too many requests. Trello rate limit reached, try again later.",
@@ -68,7 +68,9 @@ class TrelloClient:
 
         if response.status_code != 200:
             hint = ERROR_HINTS.get(response.status_code, "Unexpected error from Trello.")
-            raise TrelloError(f"Trello returned HTTP {response.status_code}. {hint}")
+            reason = response.text.strip()[:80] if isinstance(response.text, str) else ""
+            detail = f" Trello said: {reason}" if reason else ""
+            raise TrelloError(f"Trello returned HTTP {response.status_code}. {hint}{detail}")
         return response.json()
 
     def get_lists(self):
