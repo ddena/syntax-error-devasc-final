@@ -9,7 +9,7 @@ from datetime import timedelta, timezone
 MANILA = timezone(timedelta(hours=8), "PHT")
 DONE_LIST = "done"
 ACTIVE_LISTS = {"in progress", "testing / review"}
-STALE_AFTER_HOURS = 48
+STALE_AFTER_HOURS = 24
 DUE_SOON_HOURS = 24
 
 
