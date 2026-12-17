@@ -106,13 +106,23 @@ def build_standup_message(cards, now, team="Team Syntax Error", label=None):
     return "\n".join(lines)
 
 
-def build_updates_message(moves, hours):
-    """Return the Markdown task update digest of card moves."""
+MAX_UPDATES_SHOWN = 10
+
+
+def build_updates_message(moves, hours, limit=MAX_UPDATES_SHOWN):
+    """Return the Markdown task update digest of card moves, newest last.
+
+    Only the latest `limit` moves are listed so the Webex message stays readable.
+    """
     lines = [f"**Task updates in the last {hours} hours**", ""]
     if not moves:
         lines.append("No cards were created or moved.")
         return "\n".join(lines)
-    for move in sorted(moves, key=lambda m: m["when"]):
+    ordered = sorted(moves, key=lambda m: m["when"])
+    hidden = max(0, len(ordered) - limit)
+    if hidden:
+        lines.append(f"- ...and {hidden} earlier update(s) not shown")
+    for move in ordered[hidden:]:
         when = local(move["when"]) if move["when"] else "unknown time"
         if move["from"]:
             action = f"moved **{move['card']}** from {move['from']} to {move['to']}"
