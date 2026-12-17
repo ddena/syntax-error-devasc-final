@@ -1,0 +1,5 @@
+# Keep LF line endings in the repo so the code runs the same on Windows and in Jenkins (Linux)
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
