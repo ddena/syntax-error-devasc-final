@@ -119,3 +119,5 @@ backlog is the same Trello board the bot reads.
   public webhook endpoint.
 - Secrets live in `.env` and Jenkins Credentials, suitable for a lab but not for production.
 - Jenkins runs on a local VM, so CI and the scheduled stand-up run only while the VM is on.
+
+Demo commit for the video.
